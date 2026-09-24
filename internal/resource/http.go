@@ -331,6 +331,21 @@ func (c HttpClient) httpReaderWithHeader(opts FetchOptions, url string) (io.Read
 			req.Header.Add(key, value)
 		}
 	}
+	client := c.client
+	if opts.SameOriginRedirects {
+		// Clone the client so this restriction applies only to this fetch.
+		restrictedClient := *client
+		restrictedClient.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+			if next.URL.Scheme != req.URL.Scheme || !strings.EqualFold(next.URL.Host, req.URL.Host) || next.URL.User != nil {
+				return http.ErrUseLastResponse
+			}
+			if len(via) >= 10 {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		}
+		client = &restrictedClient
+	}
 
 	ctx, cancelFn := context.WithCancel(context.Background())
 	if c.timeout != 0 {
@@ -341,7 +356,7 @@ func (c HttpClient) httpReaderWithHeader(opts FetchOptions, url string) (io.Read
 	duration := initialBackoff
 	for attempt := 1; ; attempt++ {
 		c.logger.Info("%s %s: attempt #%d", opts.HTTPVerb, url, attempt)
-		resp, err := c.client.Do(req.WithContext(ctx))
+		resp, err := client.Do(req.WithContext(ctx))
 
 		if err == nil {
 			c.logger.Info("%s result: %s", opts.HTTPVerb, http.StatusText(resp.StatusCode))

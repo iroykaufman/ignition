@@ -123,6 +123,10 @@ type FetchOptions struct {
 	// resources. They have no effect on other fetching schemes.
 	Headers http.Header
 
+	// SameOriginRedirects restricts redirects to the initial URL's scheme and
+	// host (including port). Use this when headers contain dynamic credentials.
+	SameOriginRedirects bool
+
 	// Hash is the hash to use when calculating a fetched resource's hash. If
 	// left as nil, no hash will be calculated.
 	Hash hash.Hash
@@ -160,7 +164,9 @@ func (f *Fetcher) FetchToBuffer(u url.URL, opts FetchOptions) ([]byte, error) {
 	dest := new(bytes.Buffer)
 	switch u.Scheme {
 	case "http", "https":
-		isAzureBlob := strings.HasSuffix(u.Host, ".blob.core.windows.net")
+		// The SDK uses its own credentials and redirect policy. Requests
+		// restricted to one origin must use our HTTP client and headers.
+		isAzureBlob := strings.HasSuffix(u.Host, ".blob.core.windows.net") && !opts.SameOriginRedirects
 		if f.AzSession != nil && isAzureBlob {
 			err = f.fetchFromAzureBlob(u, dest, opts)
 			if err != nil {
@@ -231,7 +237,7 @@ func (f *Fetcher) Fetch(u url.URL, dest *os.File, opts FetchOptions) error {
 	var err error
 	switch u.Scheme {
 	case "http", "https":
-		isAzureBlob := strings.HasSuffix(u.Host, ".blob.core.windows.net")
+		isAzureBlob := strings.HasSuffix(u.Host, ".blob.core.windows.net") && !opts.SameOriginRedirects
 		if f.AzSession != nil && isAzureBlob {
 			err = f.fetchFromAzureBlob(u, dest, opts)
 			if err != nil {
