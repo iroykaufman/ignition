@@ -26,7 +26,9 @@ For example, if the user wanted to fetch the document hosted at `https://example
 
 Ignition configs describe the state of a system. Ignition configs do _not_ list a series of steps that Ignition should take.
 
-Ignition configs do not allow users to provide arbitrary logic (including scripts for Ignition to run). Users describe which filesystems must exist, which files must be created, which users must exist, and etc. Any further customization must use systemd services, created by Ignition.
+Users describe which filesystems must exist, which files must be created, which users must exist, and etc. Further system customization must use systemd services, created by Ignition.
+
+The experimental 3.7 specification makes a limited exception for dynamic authentication: `keyProvider` on a config merge or replacement can supply an HTTP authentication header by running a script. This code runs as root in the initramfs before provisioning, so configs containing providers must come from a trusted source. Providers should only retrieve credentials; they are not a general provisioning hook. See [dynamic config authentication](dynamic-config-authentication.md) for details.
 
 Ignition does not guess how the system should be configured.  For example, it does not automatically select a disk to hold any requested partitions.  Users must specify the configuration explicitly.
 
