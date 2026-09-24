@@ -35,8 +35,28 @@
         "httpHeaders": {
           "$ref": "#/definitions/httpHeaders"
         },
+        "keyProvider": {
+          "$ref": "#/definitions/keyProvider"
+        },
         "verification": {
           "$ref": "#/definitions/verification"
+        }
+      }
+    },
+    "keyProvider": {
+      "type": "object",
+      "properties": {
+        "inline": {
+          "type": ["string", "null"]
+        },
+        "path": {
+          "type": ["string", "null"]
+        },
+        "header": {
+          "type": ["string", "null"]
+        },
+        "timeout": {
+          "type": ["integer", "null"]
         }
       }
     },

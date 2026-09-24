@@ -102,6 +102,13 @@ type KernelArguments struct {
 	ShouldNotExist []KernelArgument `json:"shouldNotExist,omitempty"`
 }
 
+type KeyProvider struct {
+	Header  *string `json:"header,omitempty"`
+	Inline  *string `json:"inline,omitempty"`
+	Path    *string `json:"path,omitempty"`
+	Timeout *int    `json:"timeout,omitempty"`
+}
+
 type Link struct {
 	Node
 	LinkEmbedded1
@@ -212,6 +219,7 @@ type RaidOption string
 type Resource struct {
 	Compression  *string      `json:"compression,omitempty"`
 	HTTPHeaders  HTTPHeaders  `json:"httpHeaders,omitempty"`
+	KeyProvider  KeyProvider  `json:"keyProvider,omitempty"`
 	Source       *string      `json:"source,omitempty"`
 	Verification Verification `json:"verification,omitempty"`
 }

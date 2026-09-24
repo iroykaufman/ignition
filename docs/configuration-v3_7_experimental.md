@@ -23,6 +23,11 @@ The Ignition configuration is a JSON document conforming to the following specif
       * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
         * **name** (string): the header name.
         * **_value_** (string): the header contents.
+      * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+        * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+        * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+        * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+        * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
       * **_verification_** (object): options related to the verification of the config.
         * **_hash_** (string): the hash of the config, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed config.
     * **_replace_** (object): the config that will replace the current.
@@ -31,6 +36,11 @@ The Ignition configuration is a JSON document conforming to the following specif
       * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
         * **name** (string): the header name.
         * **_value_** (string): the header contents.
+      * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+        * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+        * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+        * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+        * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
       * **_verification_** (object): options related to the verification of the config.
         * **_hash_** (string): the hash of the config, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed config.
   * **_timeouts_** (object): options relating to `http` timeouts when fetching files over `http` or `https`.
@@ -44,6 +54,11 @@ The Ignition configuration is a JSON document conforming to the following specif
         * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
           * **name** (string): the header name.
           * **_value_** (string): the header contents.
+        * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+          * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+          * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+          * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+          * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
         * **_verification_** (object): options related to the verification of the certificate bundle.
           * **_hash_** (string): the hash of the certificate bundle, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed certificate bundle.
   * **_proxy_** (object): options relating to setting an `HTTP(S)` proxy when fetching resources.
@@ -88,6 +103,11 @@ The Ignition configuration is a JSON document conforming to the following specif
       * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
         * **name** (string): the header name.
         * **_value_** (string): the header contents.
+      * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+        * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+        * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+        * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+        * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
       * **_verification_** (object): options related to the verification of the file.
         * **_hash_** (string): the hash of the file, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed file.
     * **_append_** (list of objects): list of fragments to be appended to the file. Follows the same structure as `contents`.
@@ -96,6 +116,11 @@ The Ignition configuration is a JSON document conforming to the following specif
       * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
         * **name** (string): the header name.
         * **_value_** (string): the header contents.
+      * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+        * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+        * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+        * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+        * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
       * **_verification_** (object): options related to the verification of the fragment.
         * **_hash_** (string): the hash of the fragment, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed fragment.
     * **_mode_** (integer): the file's permission mode. Note that the mode must be properly specified as a **decimal** value (i.e. 0644 -> 420). Setuid/setgid/sticky bits are supported. If not specified, the permission mode for files defaults to 0644 or the existing file's permissions if `overwrite` is false, `contents` is unspecified, and a file already exists at the path.
@@ -135,6 +160,11 @@ The Ignition configuration is a JSON document conforming to the following specif
       * **_httpHeaders_** (list of objects): a list of HTTP headers to be added to the request. Available for `http` and `https` source schemes only.
         * **name** (string): the header name.
         * **_value_** (string): the header contents.
+      * **_keyProvider_** (object): a dynamic authentication header provider, supported only in `ignition.config.merge` and `ignition.config.replace`, with an `https` source. If nonempty, exactly one of `inline` and `path` must be specified. The provider runs as root in the initramfs, after networking is available and before fetching the referenced config. Its stdout supplies the complete header value (including any authentication scheme such as `Bearer`); one trailing newline is removed. Empty values, control characters, and output exceeding 16 KiB are rejected. Provider failure aborts provisioning. Output is not logged or saved in the rendered config. The provider runs once per referenced config fetch; HTTP retries reuse its output. Redirects are permitted only within the same HTTPS origin.
+        * **_inline_** (string): a shell script passed to `/bin/sh` on stdin. The shell and all commands used by the script must already be available in the initramfs.
+        * **_path_** (string): the absolute path of an executable provider in the initramfs. It is invoked directly, without arguments. It cannot be a file created by this Ignition config, since configs are fetched before files are written.
+        * **_header_** (string): the HTTP header name. Defaults to `Authorization`. Must not also occur in `httpHeaders` (case-insensitive).
+        * **_timeout_** (integer): the provider execution time limit in seconds, from 1 through 3600. Defaults to 30.
       * **_verification_** (object): options related to the verification of the key file.
         * **_hash_** (string): the hash of the key file, in the form `<type>-<value>` where type is either `sha512` or `sha256`. If `compression` is specified, the hash describes the decompressed key file.
     * **_label_** (string): the label of the luks device.

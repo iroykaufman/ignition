@@ -15,9 +15,11 @@
 package types
 
 import (
+	"errors"
 	"net/url"
+	"strings"
 
-	"github.com/coreos/ignition/v2/config/shared/errors"
+	ignerrors "github.com/coreos/ignition/v2/config/shared/errors"
 	"github.com/coreos/ignition/v2/config/util"
 
 	"github.com/coreos/vcontext/path"
@@ -36,7 +38,33 @@ func (res Resource) Validate(c path.ContextPath) (r report.Report) {
 	r.AddOnError(c.Append("verification", "hash"), res.validateVerification())
 	r.AddOnError(c.Append("source"), validateURLNilOK(res.Source))
 	r.AddOnError(c.Append("httpHeaders"), res.validateSchemeForHTTPHeaders())
+	if res.KeyProvider.IsDefined() {
+		r.AddOnError(c.Append("keyProvider"), res.validateKeyProvider(c))
+	}
 	return
+}
+
+func (res Resource) validateKeyProvider(c path.ContextPath) error {
+	// Resource is shared by config references, file contents, CAs, and keys.
+	// Keep its existing public type while restricting providers to configs.
+	p := c.Path
+	if len(p) < 3 || p[0] != "ignition" || p[1] != "config" ||
+		!(len(p) == 3 && p[2] == "replace" || len(p) == 4 && p[2] == "merge") {
+		return errors.New("keyProvider is only supported in ignition.config.merge and ignition.config.replace")
+	}
+	if res.Source == nil {
+		return ignerrors.ErrSourceRequired
+	}
+	u, err := url.Parse(*res.Source)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
+		return errors.New("keyProvider requires an HTTPS source without URL credentials")
+	}
+	for _, h := range res.HTTPHeaders {
+		if strings.EqualFold(h.Name, res.KeyProvider.HeaderName()) {
+			return errors.New("keyProvider header must not also be specified in httpHeaders")
+		}
+	}
+	return nil
 }
 
 func (res Resource) validateCompression() error {
@@ -44,7 +72,7 @@ func (res Resource) validateCompression() error {
 		switch *res.Compression {
 		case "", "gzip":
 		default:
-			return errors.ErrCompressionInvalid
+			return ignerrors.ErrCompressionInvalid
 		}
 	}
 	return nil
@@ -52,7 +80,7 @@ func (res Resource) validateCompression() error {
 
 func (res Resource) validateVerification() error {
 	if res.Verification.Hash != nil && res.Source == nil {
-		return errors.ErrVerificationAndNilSource
+		return ignerrors.ErrVerificationAndNilSource
 	}
 	return nil
 }
@@ -63,19 +91,19 @@ func (res Resource) validateSchemeForHTTPHeaders() error {
 	}
 
 	if util.NilOrEmpty(res.Source) {
-		return errors.ErrInvalidUrl
+		return ignerrors.ErrInvalidUrl
 	}
 
 	u, err := url.Parse(*res.Source)
 	if err != nil {
-		return errors.ErrInvalidUrl
+		return ignerrors.ErrInvalidUrl
 	}
 
 	switch u.Scheme {
 	case "http", "https":
 		return nil
 	default:
-		return errors.ErrUnsupportedSchemeForHTTPHeaders
+		return ignerrors.ErrUnsupportedSchemeForHTTPHeaders
 	}
 }
 
@@ -85,7 +113,7 @@ func (res Resource) validateSchemeForHTTPHeaders() error {
 // should call this function from their Validate().
 func (res Resource) validateRequiredSource() error {
 	if util.NilOrEmpty(res.Source) {
-		return errors.ErrSourceRequired
+		return ignerrors.ErrSourceRequired
 	}
 	return validateURL(*res.Source)
 }
