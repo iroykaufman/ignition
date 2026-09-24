@@ -130,6 +130,11 @@ func configNeedsNetRecurse(v reflect.Value) (bool, error) {
 }
 
 func sourceNeedsNet(res types.Resource) (bool, error) {
+	// Providers may themselves contact a credential service. Never execute
+	// them during fetch-offline, even if the source later becomes local.
+	if res.KeyProvider.IsDefined() {
+		return true, nil
+	}
 	if res.Source == nil {
 		return false, nil
 	}

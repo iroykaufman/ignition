@@ -17,6 +17,7 @@ package exec
 import (
 	"crypto/sha512"
 	"encoding/hex"
+	"fmt"
 	"net/http"
 	"net/url"
 
@@ -29,6 +30,8 @@ import (
 
 	latest "github.com/coreos/ignition/v2/config/v3_7_experimental"
 	"github.com/coreos/ignition/v2/config/v3_7_experimental/types"
+
+	"github.com/coreos/vcontext/path"
 )
 
 type ConfigFetcher struct {
@@ -106,13 +109,32 @@ func (f *ConfigFetcher) fetchReferencedConfig(cfgRef types.Resource) (types.Conf
 			return types.Config{}, err
 		}
 	}
+	if cfgRef.KeyProvider.IsDefined() {
+		// Validate before executing even when called with a programmatically
+		// constructed config. Diagnostics must not include the script or key.
+		if r := cfgRef.Validate(path.New("json", "ignition", "config", "replace")); r.IsFatal() {
+			return types.Config{}, fmt.Errorf("invalid keyProvider config reference")
+		}
+		if f.Fetcher.Offline {
+			return types.Config{}, resource.ErrNeedNet
+		}
+		key, err := runKeyProvider(cfgRef.KeyProvider)
+		if err != nil {
+			return types.Config{}, err
+		}
+		if headers == nil {
+			headers = http.Header{}
+		}
+		headers.Set(cfgRef.KeyProvider.HeaderName(), key)
+	}
 	compression := ""
 	if cfgRef.Compression != nil {
 		compression = *cfgRef.Compression
 	}
 	rawCfg, err := f.Fetcher.FetchToBuffer(*u, resource.FetchOptions{
-		Headers:     headers,
-		Compression: compression,
+		Headers:             headers,
+		Compression:         compression,
+		SameOriginRedirects: cfgRef.KeyProvider.IsDefined(),
 	})
 	if err != nil {
 		return types.Config{}, err
