@@ -100,6 +100,16 @@ func TestConfigNotNeedsNet(t *testing.T) {
 
 func TestConfigNeedsNet(t *testing.T) {
 	tests := []types.Config{
+		{
+			Ignition: types.Ignition{Config: types.IgnitionConfig{
+				Replace: types.Resource{KeyProvider: types.KeyProvider{Inline: util.StrToPtr("printf token")}},
+			}},
+		},
+		{
+			Ignition: types.Ignition{Config: types.IgnitionConfig{
+				Merge: []types.Resource{{KeyProvider: types.KeyProvider{Path: util.StrToPtr("/usr/bin/token")}}},
+			}},
+		},
 		// Tang with no adv set needs networking on first boot.
 		{
 			Storage: types.Storage{
